@@ -22,7 +22,7 @@ app = Flask(__name__)
 UPLOAD_FOLDER = "uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-FILE_TTL = 3600  # 1 hora
+FILE_TTL = int(os.getenv("FILE_TTL", "86400"))  # segundos, padrão 24 horas
 
 def cleanup_files():
     """Remove arquivos antigos"""
