@@ -38,7 +38,7 @@ def cleanup_files():
                         logging.info(f"[CLEANUP] Removido: {filepath}")
                     except Exception as e:
                         logging.error(f"[CLEANUP] Erro ao remover {filepath}: {e}")
-        time.sleep(60)
+        time.sleep(300)
 
 threading.Thread(target=cleanup_files, daemon=True).start()
 
@@ -53,7 +53,8 @@ def convert_pdf_to_standard(input_path, output_path):
             "gs",
             "-sDEVICE=pdfwrite",
             "-dCompatibilityLevel=1.7",
-            "-dPDFSETTINGS=/printer",  # /screen (mais leve) ou /printer (qualidade)
+            "-dPDFSETTINGS=/printer",
+            "-dNumRenderingThreads=4",
             "-dNOPAUSE",
             "-dQUIET",
             "-dBATCH",
@@ -92,7 +93,13 @@ def upload_file():
     original_path = os.path.join(UPLOAD_FOLDER, original_filename)
     
     try:
-        file.save(original_path)
+        with open(original_path, "wb") as f:
+            chunk_size = 1024 * 1024  # 1MB por chunk
+            while True:
+                chunk = file.stream.read(chunk_size)
+                if not chunk:
+                    break
+                f.write(chunk)
         logging.info(f"[UPLOAD] Arquivo salvo temporariamente: {original_path}")
     except Exception as e:
         logging.error(f"[UPLOAD] Erro ao salvar arquivo: {e}")
